@@ -31,24 +31,22 @@ export default function Index(){
     useEffect(()=>{
         // Cờ báo hiệu components còn sống, có trên trang html
         let isMounted = true;
-        const fetchData = async()=>{
-            try {
-                if (isMounted){
-                    const response = await indexService.get_list_data();
-                    setData(response.data)
-                }
-            } 
-            catch (err) {
-                if (isMounted){
-                    console.error(`Lỗi khi fetch data: ${err.message}`);
-                    setError(err.message);
-                }
+        const fetchData = async () =>{
+            try{
+                setLoading(true);
+                const response = await indexService.get_list_data();
+                if(!isMounted){return;}
+                setData(response.data);
             }
-            finally {
-                if(isMounted){setLoading(false)}
+            catch(err){
+                if(!isMounted){return;}
+                console.error("Lỗi fetch useEffect: ", err);
+                setError(err.message);
+            }
+            finally{
+                if(isMounted){setLoading(false);}
             }
         }
-
         fetchData();
 
         return ()=>{

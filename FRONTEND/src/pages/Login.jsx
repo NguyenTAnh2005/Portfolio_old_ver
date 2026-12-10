@@ -29,7 +29,8 @@ export default function Login() {
 
         try {
             const res = await authService.login(email, password);
-            login(res.access_token);
+            // Trong login thì sẽ cập nhật token ở 2 nguồn và tự gọi fetch admin
+            login(res.access_token, res.user_info);
             toast.success(res.message || "Đăng nhập thành công!");
             navigate("/admin");
         } catch (err) {

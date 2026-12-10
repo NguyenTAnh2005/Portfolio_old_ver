@@ -29,18 +29,15 @@ export default function AboutMe(){
         let isMounted = true;
         const fetchData = async () =>{
             try{
-                if(isMounted){
-                    setLoading(true);
-                    const response = await infoService.getInfo(1);
-                    setData(response.data);
-                }
+                setLoading(true);
+                const response = await infoService.getInfo(1);
+                if(!isMounted){return;}
+                setData(response.data);
             }
             catch(err){
-                if(isMounted)
-                {
-                    console.error("Lỗi: ", err);
-                    setError(err.message);
-                }
+                if(!isMounted){return;}
+                console.error("Lỗi fetch useEffect: ", err);
+                setError(err.message);
             }
             finally{
                 if(isMounted){setLoading(false);}

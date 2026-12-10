@@ -23,23 +23,20 @@ export default function Achievement(){
 
     useEffect(()=>{
         let isMounted = true;
-        const fetchData = async ()=>{
-            try {
-                if (isMounted){
-                    const response = await achieveService.list_achieve(queryParam);
-                    setData(response.data);
-                }
-            } 
-            catch (err) {
-                if (isMounted){
-                    console.error(`Lỗi: ${err}`);
-                    setError(err.message);
-                }
+        const fetchData = async () =>{
+            try{
+                setLoading(true);
+                const response = await achieveService.list_achieve(queryParam);
+                if(!isMounted){return;}
+                setData(response.data);
+            }
+            catch(err){
+                if(!isMounted){return;}
+                console.error("Lỗi fetch useEffect: ", err);
+                setError(err.message);
             }
             finally{
-                if (isMounted){
-                    setLoading(false);
-                }
+                if(isMounted){setLoading(false);}
             }
         }
         fetchData();

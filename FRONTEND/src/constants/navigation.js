@@ -31,3 +31,18 @@ export const  DICT_CONFIG_CONTACT = {
     facebook: {icon: FaFacebook}, 
     instagram: {icon: FaInstagram}
 }
+
+
+// ADMIN LAYOUT 
+
+// Các nav điều hướng quản lý
+import { LayoutDashboard, Info, AlarmClock, Folder, Trophy, UserKey, MonitorCog } from "lucide-react";
+export const AdminListNavItems = [
+    {"content": "Dash Board", "link": "/admin", "Icon": LayoutDashboard},
+    {"content": "Infomation", "link": "/admin/manage-info", "Icon": Info},
+    {"content": "Timelines", "link": "/admin/manage-timelines", "Icon": AlarmClock},
+    {"content": "Projects", "link": "/admin/manage-projects", "Icon": Folder},
+    {"content": "Achievements", "link": "/admin/manage-achieves", "Icon": Trophy},
+    {"content": "Role - User", "link": "/admin/manage-roleuser", "Icon": UserKey},
+    {"content": "Sys Config", "link": "/admin/manage-config", "Icon": MonitorCog}
+];

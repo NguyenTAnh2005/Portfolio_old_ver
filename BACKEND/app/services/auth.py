@@ -12,6 +12,7 @@ from app.core import password
 
 from app.crud import refresh_token as crud_token
 from app.schemas import refresh_token as schemas_token
+from app.schemas import user as schemas_user
 from app.crud import user as crud_user
 from app.models.models import RoleType, RefreshToken
 
@@ -60,13 +61,19 @@ def login(db: Session, input_email: EmailStr, input_password: str):
         expires_at=refresh_data["expire"]
     )
     crud_token.create(db=db, create_data=create_token)
-
+    current_user = schemas_user.UserResponse(
+        id=db_user.id,
+        username=db_user.username,
+        email=db_user.email,
+        role=db_user.role
+    )
     # Trả về cho router
     return {
         "access_token": jwt_access_token,
         "refresh_token_raw": refresh_data["refresh_token_raw"],
         # đổi ra giây để lưu lên cookie
-        "expires_delta_day": expires_delta_day.total_seconds()
+        "expires_delta_day": expires_delta_day.total_seconds(),
+        "user_info":current_user
     }
 
 # Helper nội bộ hỗ trợ trả lỗi nếu có xâm nhập 

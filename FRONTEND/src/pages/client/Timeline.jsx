@@ -34,24 +34,22 @@ export default function Timeline(){
 
     useEffect(()=>{
         let isMounted = true;
-        const fetchData = async()=>{
-            try
-            {
-                if (isMounted){
-                    const response = await TimelineService.getAll(queryParam);
-                    setData(response.data);
-                }
+        const fetchData = async () =>{
+            try{
+                setLoading(true);
+                const response = await TimelineService.getAll(queryParam);
+                if(!isMounted){return;}
+                setData(response.data);
             }
             catch(err){
-                if (isMounted){
-                    console.error("Lỗi: ", err);
-                    setError(err.message);
-                }
+                if(!isMounted){return;}
+                console.error("Lỗi fetch useEffect: ", err);
+                setError(err.message);
             }
             finally{
-                if (isMounted){setLoading(false);}
+                if(isMounted){setLoading(false);}
             }
-        };
+        }
         fetchData();
         return ()=>{
             isMounted = false;

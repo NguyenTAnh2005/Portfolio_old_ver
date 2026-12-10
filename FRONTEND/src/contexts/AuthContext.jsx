@@ -2,7 +2,7 @@
 
 import {createContext, useContext, useEffect, useState} from 'react';
 import { authService } from '../services/auth';
-import { StatusLoading, StatusError } from '../components/ui/FetchStatus';
+import { StatusLoading } from '../components/ui/FetchStatus';
 import { tokenManager } from '../services/tokenManager';
 
 const AuthContext = createContext();
@@ -10,32 +10,54 @@ const AuthContext = createContext();
 export const AuthProvider = ({children})=>{
     const [accessToken, setAccessToken] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    // const [error, setError] = useState(null);
+    const [adminInfo, setAdminInfo]= useState(null);
+
+    // Hàm gọi cấp accessToken
+    const getToken = async () =>{
+        const response = await authService.refreshToken();
+        tokenManager.setOneSide(response.access_token);
+        setAccessToken(response.access_token);
+    }
+
+    const getAdmin = async()=>{
+        const response = await authService.getMe();
+        setAdminInfo(response.data);
+    }
 
     useEffect(()=>{
         let isMounted = true;
-        const getToken = async () =>{
+        console.log("Auth context:  useEffect Start");
+        const fetchData = async () =>{
+            // Chạy fetch token, nếu có lỗi thì bỏ qua để cho Protected xử lý điều hướng sau cho
             try {
                 if(isMounted){
-                    setLoading(true);
-                    const response = await authService.refreshToken();
-                    setAccessToken(response.access_token);
-                    tokenManager.setOneSide(response.access_token);
+                    await getToken();
+                    console.log("Auth context: Calling get refresh token!");
                 }
             } catch (err) {
                 // Bỏ qua lỗi 401 - Bên Protected sẽ xử lý thêm sau
-                if(isMounted){
-                    if(err.response & err.response?.status !== 401){
-                        console.error("Lỗi: "+ err.message);
-                        setError(err.message);
-                    }
+                if(isMounted && err.response?.status !== 401){
+                    console.error("Lỗi: "+ err.message);
+                    // setError(err.message);
                 }
             }
+            // Chạy fetch getMe, nếu lỗi thì chỉ dạng error, chưa cần set full màn với statusError
+            try{
+                if(isMounted){
+                    await getAdmin();
+                    console.log("Auth context: Calling get current admin!");
+                }
+            }catch(err){
+                console.error("Lỗi [thông tin admin hiện tại]: "+ err.message);
+            }
             finally{
-                if(isMounted){setLoading(false);}
+                setLoading(false);
             }
         }
-        getToken();
+
+        fetchData();
+
         // Đăng ký các function bên tokenManger
         tokenManager.subcribe(setAccessToken);
 
@@ -43,18 +65,21 @@ export const AuthProvider = ({children})=>{
             isMounted = false;
             // Khi components bị unmount (không được tải lên) thì hủy sub bên tokenManger
             tokenManager.unSubcribe(setAccessToken);
+            console.log("Auth context: Clean up useEffect!");
+
         }
     },[]);
 
     const clearToken = () =>{
-        setAccessToken(null);
         tokenManager.clear();
+        setAccessToken(null);
     }
 
-    const login = (newToken) =>{
-        // Lưu access_token vào state, refresh thì trình duyệt tự lo, JS không đụng vào được.
-        setAccessToken(newToken);
+    async function login(newToken, currentAdmin){
+        // Lưu access token bên manager sau đó cập nhật state rồi gọi get admin
         tokenManager.setOneSide(newToken);
+        setAccessToken(newToken);
+        setAdminInfo(currentAdmin);
     };
 
     async function logout(){ 
@@ -69,6 +94,7 @@ export const AuthProvider = ({children})=>{
         // Dấu ! đầu tiên: nếu !access_token -> nếu có token thì là False, không có thì là True
         // Dấu ! thứ high: biến đổi ngược lại cho đúng, Ô khê.
         isAuthenticated: !!accessToken,
+        currentAdmin: adminInfo,
         clearToken, 
         login,
         logout
@@ -76,7 +102,7 @@ export const AuthProvider = ({children})=>{
 
     let content;
     if (loading) {content=<StatusLoading/>}
-    else if (error){content = <StatusError message={error}/>}
+    // else if (error){content = <StatusError message={error}/>}
     else {
         content=(
             <AuthContext.Provider value={value}>
@@ -84,7 +110,6 @@ export const AuthProvider = ({children})=>{
             </AuthContext.Provider>
         )
     }
-
     return content;
 };
 
