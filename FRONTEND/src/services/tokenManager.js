@@ -14,7 +14,10 @@ export const tokenManager = {
     unSubcribe: (funct) =>{
         let unSubIndex = listeners.indexOf(funct);
         // Xóa 1 phần tử kể từ vị trí unSubcribe
-        listeners.splice(unSubIndex, 1);
+        //  Nếu không tìm thấy thì JS trả về -1, cần set đk cho TH này
+        if (unSubIndex!==-1){
+            listeners.splice(unSubIndex, 1);
+        }
     },
     get: () => {
         return accessToken

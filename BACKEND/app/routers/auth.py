@@ -20,7 +20,7 @@ router = APIRouter(
     tags= ["Authentication"]
 )
 
-@router.post("/login", response_model=schemas_auth.TokenResponse)
+@router.post("/login")
 def login(
     response: Response,
     form_data: OAuth2PasswordRequestForm = Depends(),
@@ -42,6 +42,7 @@ def login(
         "access_token":result["access_token"],
         "token_type": "bearer",
         "message": f"🎉 Bạn đã đăng nhập thành công.",
+        "user_info":result["user_info"]
     }
     # return ResponseModel( data=data, message=f"🎉 Bạn đã đăng nhập thành công.")
 

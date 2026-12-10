@@ -17,7 +17,7 @@ import
 
 
 export default function Project(){
-    const [loadingFirst, setLoadingFirst] = useState(true);
+    const [loading, setLoading] = useState(true);
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
     const [queryParam, setQueryParam] = useState({
@@ -30,22 +30,20 @@ export default function Project(){
     useEffect(()=>{
         // Cờ báo components còn sống
         let isMounted = true;
-        const fetchData = async () => {
+        const fetchData = async () =>{
             try{
-                if (isMounted){
-                    const response = await projectService.listProject(queryParam);
-                    setData(response.data);
-                }
+                setLoading(true);
+                const response = await projectService.listProject(queryParam);
+                if(!isMounted){return;}
+                setData(response.data);
             }
             catch(err){
-                if (isMounted){
-                    setError(err.message)
-                }
+                if(!isMounted){return;}
+                console.error("Lỗi fetch useEffect: ", err);
+                setError(err.message);
             }
             finally{
-                if (isMounted){
-                    setLoadingFirst(false);
-                }
+                if(isMounted){setLoading(false);}
             }
         }
         fetchData();
@@ -68,7 +66,7 @@ export default function Project(){
     }
 
     let content;
-    if(loadingFirst){content = <StatusLoading/>}
+    if(loading){content = <StatusLoading/>}
     else if(error!=null){content = <StatusError message={error}/>} 
     else if(!data){content=<StatusNoData/>}
     else content = (

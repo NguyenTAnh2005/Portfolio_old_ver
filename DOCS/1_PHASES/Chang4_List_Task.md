@@ -11,6 +11,7 @@ _Mục tiêu: Xây dựng hệ quản lý các đối tượng (info, timeline, 
 
 - **Frontend**:
   - [] Dùng mkcert giúp frontend chạy được trên https với localhost.
+  - [] Thiết lập useFetch set các trạng thái fetch dữ liệu - (loading, oke, failed). (`Nếu có thể`)
   - [] Cấu hình code layout chuẩn hơn.
 
 ### 4.1 Info (Thông tin cá nhân):

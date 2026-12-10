@@ -42,7 +42,7 @@ const  AppRoutes= () =>{
                         <ProtectedAuth/>
                     </AuthProvider>
                 }>
-                    <Route path="/admin" element={<AdminRoutes/>}/>
+                    <Route path="/admin/*" element={<AdminRoutes/>}/>
                 </Route>
             </Routes>
         </BrowserRouter>

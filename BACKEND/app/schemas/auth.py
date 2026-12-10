@@ -11,6 +11,7 @@ class TokenResponse(BaseModel):
     message: str
 
 
+
 class TokenPayload(BaseModel):
     data: Optional[int] = None  # Chứa id user
     sub: Optional[str] = None   # Chứa Email user

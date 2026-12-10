@@ -24,6 +24,11 @@ axiosInstance.interceptors.response.use(
         // Biến lỗi thành fail dưới dạng Promise
         // Cái lỗi này sẽ được lấy ra khi bên JSX sử dụng 
         // try catch để làm việc với Instance này
+        console.error("AUTO AXIOS ERROR:", {
+            status: error.response?.status,
+            data: error.response?.data,
+            url: error.config?.url,
+        });
         return Promise.reject(error.response?.data || error);
     }
 )
